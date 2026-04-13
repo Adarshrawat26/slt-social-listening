@@ -1,0 +1,17 @@
+*.pyc
+__pycache__/
+*.sqlite3
+.env
+*.log
+media/
+staticfiles/
+.DS_Store
+*.swp
+*.swo
+venv/
+env/
+.vscode/
+.idea/
+*.pid
+celerybeat-schedule
+node_modules/

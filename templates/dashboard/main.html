@@ -1,0 +1,440 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<!-- Header Banner -->
+<div class="dashboard-header">
+    <div class="header-content">
+        <div class="header-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="3" width="18" height="18" rx="2" stroke="white" stroke-width="2" fill="none" />
+                <path d="M3 9h18M9 3v18" stroke="white" stroke-width="2" />
+            </svg>
+        </div>
+        <div>
+            <h2 class="header-title">{{ title }}</h2>
+            <p class="header-subtitle">{{ subtitle }}</p>
+        </div>
+    </div>
+
+    <div class="header-actions">
+        <button class="btn-header" id="realTimeBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" fill="none" />
+                <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" />
+            </svg>
+            Real-Time Monitor
+        </button>
+        <button class="btn-header" id="refreshBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                    stroke="currentColor" stroke-width="2" />
+            </svg>
+            Refresh Data
+        </button>
+    </div>
+</div>
+
+<!-- Live Data Badge -->
+<div class="live-data-banner">
+    <div class="banner-content">
+        <div class="live-indicator">
+            <span class="pulse-dot"></span>
+            <span class="banner-title">LIVE DATA FROM DATABASE</span>
+        </div>
+        <p class="banner-text">All metrics calculated in real-time from News Articles + Twitter data in your database.
+            No dummy numbers.</p>
+        <span class="update-time">Last updated: <span id="updateTime">{{ last_updated }}</span></span>
+    </div>
+</div>
+
+<!-- Search Bar -->
+<div class="search-section">
+    <div class="search-container">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2" fill="none" />
+            <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" />
+        </svg>
+        <input type="text" class="search-input" placeholder="Search topics, news, tweets about Chhattisgarh..."
+            id="searchInput" />
+        <button class="btn btn-primary search-btn" id="searchBtn">Search</button>
+    </div>
+</div>
+
+<!-- The Snapshot Section -->
+<section class="dashboard-section">
+    <div class="section-header">
+        <div class="section-title-wrapper">
+            <svg class="section-icon" width="32" height="32" viewBox="0 0 24 24" fill="none">
+                <path
+                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                    stroke="currentColor" stroke-width="2" />
+            </svg>
+            <div>
+                <h3 class="section-title">The Snapshot</h3>
+                <span class="section-badge badge-warning">Big Numbers</span>
+            </div>
+        </div>
+        <p class="section-description">Real-time macro indicators for statewide governance health</p>
+    </div>
+
+    <div class="metrics-grid">
+        <!-- Sentiment Score -->
+        <div class="metric-card">
+            <h4 class="metric-label">AGGREGATED SENTIMENT SCORE<br>(STATEWIDE)</h4>
+            <div class="metric-value-large" id="sentimentScore">--</div>
+            <div class="metric-change positive" id="sentimentChange">+0</div>
+
+            <div class="metric-breakdown">
+                <div class="breakdown-item">
+                    <span class="breakdown-dot bg-success"></span>
+                    <span class="breakdown-label">Positive:</span>
+                    <span class="breakdown-value" id="positiveCount">--</span>
+                </div>
+                <div class="breakdown-item">
+                    <span class="breakdown-dot bg-warning"></span>
+                    <span class="breakdown-label">Neutral:</span>
+                    <span class="breakdown-value" id="neutralCount">--</span>
+                </div>
+                <div class="breakdown-item">
+                    <span class="breakdown-dot bg-danger"></span>
+                    <span class="breakdown-label">Negative:</span>
+                    <span class="breakdown-value" id="negativeCount">--</span>
+                </div>
+            </div>
+
+            <div class="metric-footer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path
+                        d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"
+                        stroke="currentColor" stroke-width="2" />
+                </svg>
+                <span>Data Source: <strong id="dataSource">--</strong></span>
+            </div>
+        </div>
+
+        <!-- Active Conversations -->
+        <div class="metric-card">
+            <h4 class="metric-label">ACTIVE "TRIBE" CONVERSATIONS</h4>
+            <div class="metric-value-large" id="activeConversations">--</div>
+            <p class="metric-note"><strong id="dominantTribe">--</strong> voice is most dominant</p>
+
+            <div class="tribe-grid" id="tribeGrid">
+                <div class="tribe-item">
+                    <div class="tribe-icon">👥</div>
+                    <div class="tribe-label">Urban</div>
+                    <div class="tribe-count" data-tribe="urban">--</div>
+                </div>
+                <div class="tribe-item">
+                    <div class="tribe-icon">🌾</div>
+                    <div class="tribe-label">Tribal</div>
+                    <div class="tribe-count" data-tribe="tribal">--</div>
+                </div>
+                <div class="tribe-item">
+                    <div class="tribe-icon">🌾</div>
+                    <div class="tribe-label">Farmer</div>
+                    <div class="tribe-count" data-tribe="farmer">--</div>
+                </div>
+                <div class="tribe-item">
+                    <div class="tribe-icon">🎓</div>
+                    <div class="tribe-label">Women</div>
+                    <div class="tribe-count" data-tribe="women">--</div>
+                </div>
+                <div class="tribe-item">
+                    <div class="tribe-icon">📚</div>
+                    <div class="tribe-label">Education</div>
+                    <div class="tribe-count" data-tribe="education">--</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Narrative Velocity -->
+        <div class="metric-card">
+            <h4 class="metric-label">NARRATIVE VELOCITY</h4>
+            <div class="metric-value-percentage" id="narrativeVelocity">--%</div>
+
+            <div class="velocity-status" id="velocityStatus">
+                <div class="status-indicator"></div>
+                <span>Normal</span>
+            </div>
+
+            <div class="velocity-chart">
+                <canvas id="velocityGauge"></canvas>
+            </div>
+
+            <div class="metric-footer">
+                <span>Fastest: <strong id="fastestTag">--</strong></span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- The Reasoning Section -->
+<section class="dashboard-section">
+    <div class="section-header">
+        <div class="section-title-wrapper">
+            <svg class="section-icon" width="32" height="32" viewBox="0 0 24 24" fill="none">
+                <path
+                    d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+                    stroke="currentColor" stroke-width="2" />
+            </svg>
+            <div>
+                <h3 class="section-title">The Reasoning</h3>
+                <span class="section-badge badge-info">Trends & Comparison</span>
+            </div>
+        </div>
+        <p class="section-description">AI-driven correlations between social chatter and local issues</p>
+    </div>
+
+    <!-- District Heatmap -->
+    <div class="card">
+        <h4 class="card-title">District-Wise Unrest Heatmap</h4>
+        <p class="card-subtitle">Click any district to see "Why" analysis</p>
+
+        <div class="heatmap-grid" id="districtHeatmap">
+            <!-- Districts will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Topic vs Emotion Matrix -->
+    <div class="card mt-4">
+        <h4 class="card-title">THE "REASONING" MATRIX: TOPIC VS. EMOTION</h4>
+        <p class="card-subtitle">AI justifies sentiment with volume analysis</p>
+
+        <div class="table-responsive">
+            <table class="data-table" id="topicEmotionTable">
+                <thead>
+                    <tr>
+                        <th>Topic</th>
+                        <th>Positive</th>
+                        <th>Neutral</th>
+                        <th>Negative</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M13 10V3L4 14h7v7l9-11h-7z" stroke="currentColor" stroke-width="2" fill="none" />
+            </svg>
+            <span>AI Justifications:</span>
+        </div>
+    </div>
+</section>
+
+<!-- The Mitigation Section -->
+<section class="dashboard-section">
+    <div class="section-header">
+        <div class="section-title-wrapper">
+            <svg class="section-icon" width="32" height="32" viewBox="0 0 24 24" fill="none">
+                <path
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                    stroke="currentColor" stroke-width="2" fill="none" />
+            </svg>
+            <div>
+                <h3 class="section-title">The Mitigation</h3>
+                <span class="section-badge badge-success">Strategy & Context</span>
+            </div>
+        </div>
+        <p class="section-description">Actionable insights for policy interventions</p>
+    </div>
+
+    <!-- Institutional Gap Analysis -->
+    <div class="card">
+        <h4 class="card-title">INSTITUTIONAL GAP ANALYSIS</h4>
+        <p class="card-subtitle">Departments where public expectation exceeds official communication</p>
+
+        <div class="chart-container">
+            <canvas id="radarChart"></canvas>
+        </div>
+
+        <div class="card-footer">
+            <span class="alert-badge">🔴 High Priority Departments:</span>
+        </div>
+    </div>
+</section>
+
+<!-- Additional Strategic Insights -->
+<section class="dashboard-section">
+    <div class="section-header">
+        <div class="section-title-wrapper">
+            <svg class="section-icon" width="32" height="32" viewBox="0 0 24 24" fill="none">
+                <path
+                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                    stroke="currentColor" stroke-width="2" />
+            </svg>
+            <div>
+                <h3 class="section-title">Additional Strategic Insights</h3>
+            </div>
+        </div>
+        <p class="section-description">Unified analytics combining News + Twitter data</p>
+    </div>
+
+    <div class="insights-grid">
+        <!-- Word Cloud -->
+        <div class="card">
+            <h4 class="card-title">UNIFIED NARRATIVE WORD CLOUD</h4>
+            <p class="card-subtitle">Combined from News + Twitter</p>
+            <div class="wordcloud-container" id="wordCloud"></div>
+        </div>
+
+        <!-- Issue Intensity Index -->
+        <div class="card">
+            <h4 class="card-title">ISSUE INTENSITY INDEX</h4>
+            <p class="card-subtitle">Volume-weighted spike score with anomaly detection</p>
+
+            <div class="intensity-header">
+                <div class="intensity-score">
+                    <div class="intensity-label">CURRENT SCORE</div>
+                    <div class="intensity-value" id="intensityScore">--</div>
+                </div>
+                <div class="intensity-score">
+                    <div class="intensity-label">TOTAL VOLUME</div>
+                    <div class="intensity-value" id="intensityVolume">--</div>
+                </div>
+                <div class="intensity-status" id="intensityStatus">
+                    <span class="status-badge">--</span>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="intensityChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="metrics-grid-small">
+        <!-- Governance Risk -->
+        <div class="card metric-card-small">
+            <h4 class="card-title">GOVERNANCE RISK COMPOSITE SCORE</h4>
+            <div class="risk-score" id="riskScore">--</div>
+            <div class="risk-level" id="riskLevel">--</div>
+            <canvas id="riskChart"></canvas>
+        </div>
+
+        <!-- Narrative Amplification -->
+        <div class="card metric-card-small">
+            <h4 class="card-title">POSITIVE NARRATIVE AMPLIFICATION</h4>
+            <div class="amplification-score" id="amplificationScore">--%</div>
+            <div class="amplification-status" id="amplificationStatus">--</div>
+            <p class="metric-note">Communication Effectiveness: <strong>NEEDS IMPROVEMENT</strong></p>
+        </div>
+
+        <!-- Sentiment Divergence -->
+        <div class="card metric-card-small">
+            <h4 class="card-title">MEDIA VS SOCIAL SENTIMENT DIVERGENCE</h4>
+            <div class="divergence-score" id="divergenceScore">--%</div>
+            <div class="divergence-status" id="divergenceStatus">--</div>
+            <canvas id="divergenceChart"></canvas>
+        </div>
+    </div>
+</section>
+
+<!-- Live Content Feeds -->
+<section class="dashboard-section">
+    <div class="section-header">
+        <div class="section-title-wrapper">
+            <svg class="section-icon" width="32" height="32" viewBox="0 0 24 24" fill="none">
+                <path
+                    d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9.5a2.5 2.5 0 00-2.5-2.5H15"
+                    stroke="currentColor" stroke-width="2" />
+            </svg>
+            <div>
+                <h3 class="section-title">Live Content Feeds</h3>
+                <span class="section-badge badge-danger">Real-time Updates</span>
+            </div>
+        </div>
+        <p class="section-description">Latest news and tweets from Chhattisgarh</p>
+    </div>
+
+    <div class="feeds-container">
+        <!-- Twitter Feed -->
+        <div class="feed-panel">
+            <div class="feed-header">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#1DA1F2">
+                    <path
+                        d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z" />
+                </svg>
+                <h4>Twitter Feed</h4>
+                <span class="feed-count" id="twitterCount">--</span>
+            </div>
+
+            <div class="feed-list" id="twitterFeed">
+                <div class="feed-loading">Loading tweets...</div>
+            </div>
+        </div>
+
+        <!-- News Feed -->
+        <div class="feed-panel">
+            <div class="feed-header">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#FF6B6B">
+                    <path
+                        d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"
+                        stroke="currentColor" stroke-width="2" fill="none" />
+                </svg>
+                <h4>News Feed</h4>
+                <span class="feed-count" id="newsCount">--</span>
+            </div>
+
+            <div class="feed-list" id="newsFeed">
+                <div class="feed-loading">Loading news...</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- AI Assistant -->
+<div class="ai-assistant" id="aiAssistant">
+    <div class="ai-header">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+            <path
+                d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+                stroke="currentColor" stroke-width="2" fill="none" />
+        </svg>
+        <div>
+            <h4>AI Assistant</h4>
+            <p>Ask about Chhattisgarh issues</p>
+        </div>
+    </div>
+
+    <div class="ai-suggestions">
+        <p><strong>👋 Hi! I'm your Chhattisgarh Social Intelligence AI.</strong><br>
+            Ask me anything about Chhattisgarh!</p>
+
+        <div class="ai-suggestion-buttons">
+            <button class="suggestion-btn" onclick="askAI('What is reason of poverty?')">
+                "What is reason of poverty?"
+            </button>
+            <button class="suggestion-btn" onclick="askAI('Tell me about education problems')">
+                "Tell me about education problems"
+            </button>
+            <button class="suggestion-btn" onclick="askAI('Why is unemployment high?')">
+                "Why is unemployment high?"
+            </button>
+        </div>
+    </div>
+
+    <div class="ai-input-container">
+        <input type="text" class="ai-input" placeholder="Ask about Chhattisgarh..." id="aiInput" />
+        <button class="ai-send-btn" onclick="sendAIQuery()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2" />
+            </svg>
+        </button>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/dashboard.js' %}"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+<script src="{% static 'js/wordcloud.js' %}"></script>
+{% endblock %}
